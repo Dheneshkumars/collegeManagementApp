@@ -1,0 +1,129 @@
+<section>
+    <div class="parent-container">
+        <div class="card-header">
+            <div>
+                <h1 class="card-title">College Application Management</h1>
+            </div>
+        </div>
+        <form [formGroup]="collegeForm" (ngSubmit)="save()">
+            <div class="field-container2">
+                <div class="form-group">
+                    <label for="clname">College Name<span class="text-danger">*</span></label>
+                    <input type="text" id="clname" formControlName="clname">
+                    <span class="field-error"
+                        [class.visible]="collegeForm.get('clname')?.invalid && collegeForm.get('clname')?.touched">College
+                        name is required.</span>
+                </div>
+                <div class="form-group">
+                    <label for="location">Location<span class="text-danger">*</span></label>
+                    <input type="text" id="location" formControlName="location">
+                    <span class="field-error"
+                        [class.visible]="collegeForm.get('location')?.invalid && collegeForm.get('location')?.touched">Location
+                        is required.</span>
+                </div>
+            </div>
+            <div class="field-container">
+                <div class="form-group">
+                    <label for="strength">Filled Strength (%)</label>
+                    <input type="number" id="strength" formControlName="strength" [disabled]="true">
+                </div>
+                <div class="form-group">
+                    <label for="clstrength">Total Remaining Seats</label>
+                    <input type="number" id="clstrength" formControlName="clstrength" [disabled]="true">
+                </div>
+                <div class="form-group">
+                    <label for="strengthcount">Selected Mode Remaining Seats</label>
+                    <input type="number" id="strengthcount" formControlName="strengthcount" [disabled]="true">
+                    <span class="field-hint" *ngIf="!collegeForm.get('dept')?.value || !collegeForm.get('mode')?.value">
+                        Choose department and mode to view remaining seats.
+                    </span>
+                </div>
+            </div>
+            <div class="field-container">
+                <div class="form-group">
+                    <label for="dept">Department<span class="text-danger">*</span></label>
+                    <select id="dept" formControlName="dept">
+                        <option value="" disabled hidden>Select Department</option>
+                        <option *ngFor="let item of department" [value]="item">{{ item }}</option>
+                    </select>
+                    <span class="field-error"
+                        [class.visible]="collegeForm.get('dept')?.invalid && collegeForm.get('dept')?.touched">Department
+                        is required.</span>
+                </div>
+                <div class="form-group">
+                    <label for="mode">Mode<span class="text-danger">*</span></label>
+                    <select id="mode" formControlName="mode">
+                        <option value="" disabled hidden>Select Mode</option>
+                        <option *ngFor="let item of modeApplication" [value]="item">{{ item }}</option>
+                    </select>
+                    <span class="field-error"
+                        [class.visible]="collegeForm.get('mode')?.invalid && collegeForm.get('mode')?.touched">Mode is
+                        required.</span>
+                </div>
+                <div class="form-group" *ngIf="collegeForm.get('dept')?.value && collegeForm.get('mode')?.value">
+                    <label for="studentCount">Student Count<span class="text-danger">*</span></label>
+                    <input type="number" id="studentCount" formControlName="studentCount" min="1">
+                    <span class="field-error"
+                        [class.visible]="(collegeForm.get('studentCount')?.invalid && collegeForm.get('studentCount')?.touched) || studentCountExceeded()">
+                        <ng-container *ngIf="collegeForm.get('studentCount')?.hasError('required')">Student count is
+                            required.</ng-container>
+                        <ng-container *ngIf="collegeForm.get('studentCount')?.hasError('min')">Student count must be at
+                            least 1.</ng-container>
+                        <ng-container *ngIf="studentCountExceeded()">Student count exceeds available seats for this
+                            department/mode.</ng-container>
+                    </span>
+                </div>
+                <div class="form-group"></div>
+            </div>
+            <!-- pagination handled by ngx-pagination -->
+            <div class="action">
+                <button class="btn submit" type="submit">Save</button>
+                <button class="btn btn-secondary" type="button" (click)="clearForm()">Clear</button>
+            </div>
+        </form>
+
+        <div class="table-wrapper" *ngIf="currentPageRows.length > 0">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>College Name</th>
+                        <th>Location</th>
+                        <th>Department</th>
+                        <th>Mode of Application</th>
+                        <th>Student Count</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let data of tableData | paginate: { itemsPerPage: pageSize, currentPage: currentPage() }; let i = index">
+                        <td>{{ ((currentPage() - 1) * pageSize) + i + 1 }}</td>
+                        <td>{{ data.clname }}</td>
+                        <td>{{ data.location }}</td>
+                        <td>{{ data.dept }}</td>
+                        <td>{{ data.mode }}</td>
+                        <td>{{ data.studentCount }}</td>
+                        <td class="actions-cell">
+                            <button class="table-btn" type="button" (click)="editForm(((currentPage() - 1) * pageSize) + i)">Edit</button>
+                            <button class="table-btn delete" type="button" (click)="deleteForm(((currentPage() - 1) * pageSize) + i)">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <pagination-controls (pageChange)="onPageChange($event)" [autoHide]="true"></pagination-controls>
+        </div>
+    </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="showModal()"></div>
+<div class="modal" *ngIf="showModal()">
+    <div class="modal-content">
+        <h3>Delete Confirmation</h3>
+        <p>Do you want to remove this record?</p>
+        <div class="modal-actions">
+            <button class="cancel" type="button" (click)="closeModal()">No</button>
+            <button class="btn submit" type="button" (click)="confirmDelete()">Yes</button>
+        </div>
+    </div>
+</div>
